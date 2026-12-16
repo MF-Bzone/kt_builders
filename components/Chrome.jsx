@@ -129,6 +129,7 @@ class HeaderView extends Component {
             href="/"
             prefetch={false}
             aria-label="KT Quality Builders home"
+            draggable={false}
             onClick={() => this.close()}
           >
             <span className="brand-image">
@@ -137,6 +138,7 @@ class HeaderView extends Component {
                 alt=""
                 width="342"
                 height="283"
+                draggable={false}
               />
             </span>
             <span className="brand-type">
@@ -227,7 +229,6 @@ export function Header() {
   return <HeaderView path={usePathname() || "/"} />;
 }
 function returnToTop() {
-  // Move focus out of the disappearing control, without interrupting the scroll.
   document.querySelector(".site-header .brand")?.focus({ preventScroll: true });
   window.scrollTo({
     top: 0,

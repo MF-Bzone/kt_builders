@@ -1,4 +1,4 @@
-﻿@font-face {
+@font-face {
   font-family: "DM Sans";
   src: url("/assets/fonts/dm-sans-latin.woff2") format("woff2");
   font-style: normal;
@@ -1853,4 +1853,15 @@ summary:focus-visible {
   .trade-index-credits {
     font-size: 12px;
   }
+}
+
+/* Keep the header brand clickable, but prevent selecting or dragging its contents. */
+.brand,
+.brand * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.brand img {
+  pointer-events: none;
 }
