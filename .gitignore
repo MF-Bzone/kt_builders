@@ -1,0 +1,113 @@
+node_modules/
+.next/
+out/
+.env*
+!.env.example
+.DS_Store
+
+# impeccable-live-ignore-start
+.impeccable/hook.cache.json
+.impeccable/hook.pending.json
+.impeccable/config.local.json
+.impeccable/live/server.json
+.impeccable/live/roots.json
+.impeccable/live/app-root.json
+.impeccable/live/inject-journal.json
+.impeccable/live/sessions/
+.impeccable/live/previews/
+.impeccable/live/annotations/
+.impeccable/live/artifacts/
+.impeccable/live/accept-receipts/
+.impeccable/live/locks/
+.impeccable/live/cache/
+.impeccable/live/manual-edit-apply-transaction.json
+.impeccable/live/manual-edit-events.jsonl
+.impeccable/live/manual-edit-evidence/
+.impeccable/live/pending-manual-edits.json
+.impeccable/live/deferred-svelte-component-accepts.json
+.impeccable-live.json
+.impeccable-live/
+app/.impeccable-live/
+src/.impeccable-live/
+node_modules/.impeccable-live/
+src/lib/impeccable/ImpeccableLiveRoot.svelte
+src/lib/impeccable/__runtime.js
+src/lib/impeccable/[0-9a-f]*/
+plugins/impeccable-live.client.ts
+app/plugins/impeccable-live.client.ts
+src/plugins/impeccable-live.client.ts
+# impeccable-live-ignore-end
+
+# Dependencies
+node_modules/
+.pnp/
+.pnp.*
+
+# Next.js build output
+.next/
+out/
+build/
+dist/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment and secrets
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Documentation
+*.[mM][dD]
+*.markdown
+docs/
+
+# AI development tools
+.impeccable/
+.graphifyignore
+graphify-out/
+.agents/
+.claude/
+.codex/
+.cursor/
+.playwright-mcp/
+
+# Testing and verification
+tests/
+test/
+__tests__/
+__snapshots__/
+*.test.*
+*.spec.*
+coverage/
+playwright-report/
+test-results/
+.lighthouseci/
+
+# Audit and development evidence
+audit-evice/
+audit-evidence/
+inquiry-latest.png
+inquiry_update/
+
+# Backups and temporary files
+.kt-inquiry-backup-*/
+*.bak
+*.backup
+*.tmp
+*.log
+*.zip
+*.rar
+*.7z
+
+# Editor and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+/assets/
