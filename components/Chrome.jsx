@@ -8,14 +8,48 @@ const normalized = (p) => p.replace(/\/$/, "") || "/";
 class HeaderView extends Component {
   state = { open: false };
   menu = null;
+  panel = null;
   toggle = null;
+  unlockTimer = null;
   close = (focus = false) => {
+    if (!this.state.open) return;
     this.setState({ open: false }, () => {
       if (focus) this.toggle?.focus();
     });
   };
+  finishClose = () => {
+    clearTimeout(this.unlockTimer);
+    this.unlockTimer = null;
+    if (!this.state.open) this.syncOverlay(false);
+  };
+  scheduleUnlock = () => {
+    clearTimeout(this.unlockTimer);
+    if (
+      window.innerWidth > 900 ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      this.finishClose();
+    } else {
+      this.unlockTimer = setTimeout(this.finishClose, 450);
+    }
+  };
+  onMenuTransitionEnd = (event) => {
+    if (
+      event.target === this.panel &&
+      event.propertyName === "transform" &&
+      !this.state.open
+    ) this.finishClose();
+  };
   syncOverlay = (open) => {
+    if (open && !document.body.classList.contains("menu-open")) {
+      const scrollbar = window.innerWidth - document.documentElement.clientWidth;
+      document.body.style.setProperty(
+        "--menu-scrollbar-gap",
+        `${Math.max(0, scrollbar)}px`,
+      );
+    }
     document.body.classList.toggle("menu-open", open);
+    if (!open) document.body.style.removeProperty("--menu-scrollbar-gap");
     for (const selector of [
       ".route-content",
       ".site-footer",
@@ -37,7 +71,9 @@ class HeaderView extends Component {
       return;
     }
     if (e.key !== "Tab") return;
-    const stops = [this.toggle, ...this.menu.querySelectorAll("a")];
+    const stops = [this.toggle, ...this.menu.querySelectorAll("a")].filter(
+      (element) => element.getClientRects().length,
+    );
     const first = stops[0],
       last = stops[stops.length - 1];
     if (!stops.includes(document.activeElement)) {
@@ -61,19 +97,27 @@ class HeaderView extends Component {
   componentDidUpdate(prev, old) {
     if (prev.path !== this.props.path && this.state.open) this.close();
     if (old.open !== this.state.open) {
-      this.syncOverlay(this.state.open);
-      if (this.state.open) this.menu?.querySelector("a")?.focus();
+      if (this.state.open) {
+        clearTimeout(this.unlockTimer);
+        this.unlockTimer = null;
+        this.syncOverlay(true);
+        this.menu?.querySelector("a")?.focus();
+      } else {
+        this.scheduleUnlock();
+      }
     }
   }
   componentWillUnmount() {
     document.removeEventListener("keydown", this.key);
     window.removeEventListener("resize", this.resize);
+    clearTimeout(this.unlockTimer);
     this.syncOverlay(false);
   }
   render() {
     const { open } = this.state;
     const current = (href) =>
       normalized(href) === normalized(this.props.path) ? "page" : undefined;
+    const [inquiryLabel, inquiryHref] = NAV[NAV.length - 1];
     return (
       <>
         <a className="skip-link" href="#main">
@@ -124,8 +168,10 @@ class HeaderView extends Component {
             aria-label={open ? "Close navigation" : "Open navigation"}
             onClick={() => this.setState((s) => ({ open: !s.open }))}
           >
-            <span />
-            <span />
+            <span className="menu-toggle-lines" aria-hidden="true">
+              <span />
+              <span />
+            </span>
           </button>
           <div className="reading-progress" aria-hidden="true" />
         </header>
@@ -134,20 +180,44 @@ class HeaderView extends Component {
           className="mobile-menu"
           id="mobile-menu"
           aria-label="Mobile"
-          hidden={!open}
+          aria-hidden={!open}
+          inert={!open}
+          data-open={open}
+          onTransitionEnd={this.onMenuTransitionEnd}
+          onClick={(event) => {
+            if (event.target === this.menu) this.close(true);
+          }}
         >
-          {NAV.map(([label, href]) => (
-            <Link
-              key={href}
-              href={href}
-              prefetch={false}
-              aria-current={current(href)}
-              onClick={() => this.close()}
-            >
-              {label}
-              <Arrow />
-            </Link>
-          ))}
+          <div
+            className="mobile-menu-panel"
+            ref={(element) => (this.panel = element)}
+          >
+            <div className="mobile-menu-links">
+              {NAV.slice(0, -1).map(([label, href], index) => (
+                <Link
+                  key={href}
+                  href={href}
+                  prefetch={false}
+                  aria-current={current(href)}
+                  onClick={() => this.close()}
+                  style={{ "--item-index": index }}
+                >
+                  {label}
+                </Link>
+              ))}
+            </div>
+            <div className="mobile-menu-bottom">
+              <Link
+                className="mobile-menu-primary"
+                href={inquiryHref}
+                prefetch={false}
+                aria-current={current(inquiryHref)}
+                onClick={() => this.close()}
+              >
+                {inquiryLabel}
+              </Link>
+            </div>
+          </div>
         </nav>
       </>
     );
